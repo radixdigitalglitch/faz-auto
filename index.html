@@ -135,11 +135,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:0}
 .reel button[aria-pressed="true"] .rl{opacity:1}
 .rbar{display:block;position:relative;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .rbar::after{content:"";position:absolute;inset:0;background:var(--citrus);transform:scaleX(0);transform-origin:0 50%}
-.playbtn{flex:0 0 auto;width:40px;height:40px;margin-bottom:22px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s}
-.playbtn:hover{background:rgba(255,255,255,.16)}
-.playbtn i{width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
-.playbtn[aria-pressed="true"] i{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor;margin-left:3px}
-.hero.still .rbar,.hero.still .playbtn{display:none}
+.hero.still .rbar{display:none}
 @media (prefers-reduced-motion:no-preference){
   .hero-copy>*{animation:rise .8s var(--ease) both}
   .hero-copy>*:nth-child(2){animation:none}
@@ -490,7 +486,6 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
         </div>
         <div class="reel-wrap">
           <div class="reel" id="reel" role="group" aria-label="Pick a car"></div>
-          <button class="playbtn" id="playBtn" type="button" aria-pressed="false" aria-label="Pause the slideshow"><i></i></button>
         </div>
       </div>
     </div>

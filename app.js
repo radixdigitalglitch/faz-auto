@@ -47,7 +47,7 @@
     return [c.year, c.body].concat((c.tags || []).filter(t => !body || !t.toLowerCase().includes(body))).filter(Boolean).slice(0, 5).join(' · ');
   };
   let spotI = 0, spotTok = 0, spotBusy = null;
-  const hero = { userPaused: false, hover: false, seen: true };
+  const hero = { hover: false, seen: true };
 
   function renderHero() {
     const n = cars.length;
@@ -129,7 +129,7 @@
     $('#beam').animate([{ transform: 'translateX(62%)', opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: .9, offset: .78 }, { transform: 'translateX(-62%)', opacity: 0 }], { duration: D, easing: E, delay });
   }
   function heroSync() {
-    $('#home').classList.toggle('paused', hero.userPaused || hero.hover || !hero.seen || document.hidden);
+    $('#home').classList.toggle('paused', hero.hover || !hero.seen || document.hidden);
   }
   function bindHero() {
     const el = $('#home'), dock = $('#dock');
@@ -148,13 +148,6 @@
     dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget)) { hero.hover = false; heroSync(); } });
     document.addEventListener('visibilitychange', heroSync);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { hero.seen = es[0].isIntersecting; heroSync(); }, { threshold: .35 }).observe(el);
-    $('#playBtn').addEventListener('click', () => {
-      hero.userPaused = !hero.userPaused;
-      const b = $('#playBtn');
-      b.setAttribute('aria-pressed', String(hero.userPaused));
-      b.setAttribute('aria-label', hero.userPaused ? 'Play the slideshow' : 'Pause the slideshow');
-      heroSync();
-    });
     if (reduce) return;
     setTimeout(() => el.classList.remove('intro'), 2000);
     sweep(1500, 'cubic-bezier(.45,0,.2,1)', 450);
