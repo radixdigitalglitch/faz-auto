@@ -36,7 +36,6 @@
      The lead car's own photo fades into the night behind the copy. Every 7 s the next car is revealed by a
      sweep of light, like headlights passing. The dock under it names the car and holds the reel to pick another. */
   const SPOT_MS = 7000;
-  const pad2 = n => String(n).padStart(2, '0');
   /* which cars lead the home page and with which photo: "spotlight" in data.js, else every car with photos */
   const spots = () => {
     const set = (F.spotlight || []).map(s => ({ c: byId(s.id), photo: s.photo || 1 })).filter(s => s.c && s.c.photos >= s.photo);
@@ -46,18 +45,15 @@
     const body = String(c.body || '').toLowerCase();
     return [c.year, c.body].concat((c.tags || []).filter(t => !body || !t.toLowerCase().includes(body))).filter(Boolean).slice(0, 5).join(' · ');
   };
-  let spotI = 0, spotTok = 0, spotBusy = null;
-  const hero = { hover: false, seen: true };
+  let spotI = 0, spotTok = 0, slide = null, swiped = false;
+  const hero = { hover: false, seen: true, drag: false };
+  const wrapI = i => { const n = spots().length || 1; return (i % n + n) % n; };
 
   function renderHero() {
-    const n = cars.length;
-    $('#stockLine').textContent = n + (n === 1 ? ' car' : ' cars') + ' on the lot today';
-    $('#heroPicks').innerHTML = bodies().map(([b, k]) =>
-      `<button class="chip" type="button" data-body="${esc(b)}">${esc(PLURAL[b] || b)} <span>${k}</span></button>`).join('');
     const list = spots();
     if (!list.length) { $('#dock').hidden = true; $('#stage').hidden = true; return; }
     $('#reel').innerHTML = list.map((s, i) =>
-      `<button type="button" data-spot="${i}" aria-pressed="false" aria-label="Show the ${esc(carName(s.c))}"><span class="rt"><img src="${pic(s.c, s.photo, 't')}" alt="" width="360" height="270"></span><span class="rl">${esc(s.c.model)}</span><i class="rbar"></i></button>`).join('');
+      `<button type="button" data-spot="${i}" aria-pressed="false" aria-label="Show the ${esc(carName(s.c))}"><span class="rt"><img src="${pic(s.c, s.photo, 't')}" alt="" width="360" height="270" draggable="false"></span><i class="rbar"></i></button>`).join('');
     $('#home').style.setProperty('--spot-ms', SPOT_MS + 'ms');
     $('#home').classList.toggle('still', list.length < 2 || reduce);
     const at = list.findIndex(s => s.c.id === state.spot);
@@ -69,29 +65,19 @@
     img.sizes = '(max-width: 900px) 100vw, 84vw';
     img.src = pic(s.c, s.photo);
   }
-  /* finish a running change at once, so a new one always starts from a clean stage */
-  function settleSpot() {
-    if (!spotBusy) return;
-    const { front, back } = spotBusy; spotBusy = null;
-    const own = a => !a.animationName;
-    front.getAnimations({ subtree: true }).filter(own).forEach(a => a.cancel());
-    back.getAnimations().filter(own).forEach(a => a.cancel());
-    $('#beam').getAnimations().forEach(a => a.cancel());
-    front.classList.replace('front', 'back'); back.classList.replace('back', 'front');
-    front.removeAttribute('style'); back.removeAttribute('style');
+  /* fetch the cars on either side early, so a swipe never waits for its photo */
+  const warm = {};
+  function preload(i) {
+    const s = spots()[wrapI(i)]; if (!s || warm[s.c.id + s.photo]) return;
+    const img = new Image();
+    img.sizes = '(max-width: 900px) 100vw, 84vw';
+    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1600w';
+    img.src = pic(s.c, s.photo);
+    warm[s.c.id + s.photo] = img;
   }
-  function keepInView(b) {
-    const r = $('#reel'), rr = r.getBoundingClientRect(), br = b.getBoundingClientRect();
-    if (br.left < rr.left || br.right > rr.right) r.scrollBy({ left: br.left - rr.left - 12, behavior: reduce ? 'auto' : 'smooth' });
-  }
-  function showSpot(i, animate) {
-    const list = spots(); if (!list.length) return;
-    i = (i % list.length + list.length) % list.length;
-    if (animate && i === spotI && !spotBusy) return;
-    const s = list[i], c = s.c;
-    spotI = i; state.spot = c.id;
-    $('#home').classList.remove('intro');
-    $('#capMeta').textContent = 'On the lot · ' + pad2(i + 1) + ' / ' + pad2(list.length);
+  /* the caption, the button and the reel follow the car that is coming in */
+  function caption(i, animate) {
+    const c = spots()[i].c;
     const nm = $('#capName'), mk = document.createElement('span');
     mk.className = 'nw';
     mk.textContent = c.make;
@@ -102,45 +88,136 @@
     $$('#reel button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     const on = $('#reel button[aria-pressed="true"]');
     if (on && animate) keepInView(on);
+    if (!animate || reduce || !nm.animate) return;
+    nm.animate([{ opacity: 0, transform: 'translateY(8px)', fontStretch: '72%' }, { opacity: 1, transform: 'none', fontStretch: '108%' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+    $('#capFacts').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  }
+  function keepInView(b) {
+    const r = $('#reel'), rr = r.getBoundingClientRect(), br = b.getBoundingClientRect();
+    if (br.left < rr.left || br.right > rr.right) r.scrollBy({ left: br.left - rr.left - 12, behavior: reduce ? 'auto' : 'smooth' });
+  }
 
+  /* A change of car is a slide: the new photo comes in over the old one, which drifts back and dims.
+     dir 1 = the next car, coming from the right; -1 = the one before, from the left.
+     p runs from 0 (old car in place) to 1 (new car in place). */
+  const layers = () => ({ front: $('#shots .shot.front'), back: $('#shots .shot.back') });
+  const pose = (dir, p) => ({
+    back: 'translateX(' + (dir * (1 - p) * 100).toFixed(2) + '%)',
+    front: 'translateX(' + (-dir * 30 * p).toFixed(2) + '%)',
+    dim: 'brightness(' + (1 - .62 * p).toFixed(3) + ')'
+  });
+  function place(dir, p) {
+    const { front, back } = layers(), k = pose(dir, p);
+    back.style.cssText = 'opacity:1;z-index:2;transform:' + k.back + ';box-shadow:' + (-dir * 40) + 'px 0 90px rgba(0,0,0,.55)';
+    front.style.transform = k.front;
+    front.style.filter = k.dim;
+  }
+  /* finish a running slide at once, so the next one always starts from a clean stage */
+  function settleSpot() {
+    if (!slide) return;
+    const s = slide; slide = null;
+    s.anims.forEach(a => a.cancel());
+    if (s.swap) { s.front.classList.replace('front', 'back'); s.back.classList.replace('back', 'front'); }
+    s.front.removeAttribute('style'); s.back.removeAttribute('style');
+  }
+  /* play the slide from where it stands (p0) to the new car (to = 1), or back to the old one (to = 0) */
+  function runSlide(dir, p0, to, ms, ease) {
+    const { front, back } = layers(), a = pose(dir, p0), b = pose(dir, to);
+    const opt = { duration: ms, easing: ease, fill: 'forwards' };
+    const anims = [
+      back.animate([{ transform: a.back }, { transform: b.back }], opt),
+      front.animate([{ transform: a.front, filter: a.dim }, { transform: b.front, filter: b.dim }], opt)
+    ];
+    const s = slide = { front, back, anims, swap: to === 1 };
+    anims[0].finished.then(() => { if (slide === s) settleSpot(); }).catch(() => {});
+  }
+  function showSpot(i, animate, dir) {
+    const list = spots(); if (!list.length) return;
+    i = wrapI(i);
+    if (animate && i === spotI) return;
+    dir = dir || (i > spotI ? 1 : -1);
+    spotI = i; state.spot = list[i].c.id;
+    if (animate) $('#home').classList.remove('intro');
+    caption(i, animate);
     settleSpot();
-    const front = $('#shots .shot.front'), back = $('#shots .shot.back');
-    if (!animate || reduce || !back.animate) { paintShot(front, s); return; }
-    const tok = ++spotTok;
-    paintShot(back, s);
+    const tok = ++spotTok, { front, back } = layers();
+    if (!animate || reduce || !back.animate) { paintShot(front, list[i]); return; }
+    paintShot(back, list[i]);
     const im = $('img', back);
     (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
       if (tok !== spotTok) return;
-      spotBusy = { front, back };
-      back.style.opacity = '1'; back.style.zIndex = '2';
-      const D = 1150, E = 'cubic-bezier(.72,0,.18,1)';
-      const wipe = back.animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }], { duration: D, easing: E });
-      im.animate([{ transform: 'scale(1.14) translateX(5%)' }, { transform: 'none' }], { duration: D + 650, easing: 'cubic-bezier(.16,1,.3,1)' });
-      $('img', front).animate([{ transform: 'none', filter: 'brightness(1)' }, { transform: 'translateX(-7%) scale(1.02)', filter: 'brightness(.32)' }], { duration: D, easing: E, fill: 'forwards' });
-      sweep(D, E, 0);
-      $('#capName').animate([{ opacity: 0, transform: 'translateY(8px)', fontStretch: '72%' }, { opacity: 1, transform: 'none', fontStretch: '108%' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
-      $('#capMeta').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
-      $('#capFacts').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
-      wipe.finished.then(() => { if (spotBusy && spotBusy.back === back) settleSpot(); }).catch(() => {});
+      place(dir, 0);
+      runSlide(dir, 0, 1, 950, 'cubic-bezier(.65,0,.2,1)');
+      preload(i + 1); preload(i - 1);
     });
   }
-  /* the band of light that crosses the photo */
-  function sweep(D, E, delay) {
-    $('#beam').animate([{ transform: 'translateX(62%)', opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: .9, offset: .78 }, { transform: 'translateX(-62%)', opacity: 0 }], { duration: D, easing: E, delay });
+
+  /* swipe the photo, or drag it with the mouse, to the next or the previous car. A plain tap still opens the car. */
+  function bindSwipe() {
+    const hit = $('#spotHit'), stage = $('#stage'), el = $('#home');
+    let d = null;
+    hit.addEventListener('pointerdown', e => {
+      swiped = false;
+      if (spots().length < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dir: 0, on: false };
+    });
+    hit.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }   /* a scroll, not a swipe */
+        if (Math.abs(dx) < 8) return;
+        d.on = swiped = true;
+        try { hit.setPointerCapture(e.pointerId); } catch (_) {}
+        settleSpot(); ++spotTok; hold();
+        /* a photo still loading for the car in the caption: show that car before it moves */
+        const cur = spots()[spotI], f = layers().front;
+        if ($('img', f).getAttribute('src') !== pic(cur.c, cur.photo)) paintShot(f, cur);
+        hero.drag = true; el.classList.add('dragging'); heroSync();
+      }
+      const dir = dx < 0 ? 1 : -1;
+      if (dir !== d.dir) { d.dir = dir; paintShot(layers().back, spots()[wrapI(spotI + dir)]); }
+      d.dx = dx;
+      place(dir, Math.min(1, Math.abs(dx) / stage.clientWidth));
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const s = d; d = null;
+      if (!s.on) return;
+      hero.drag = false; el.classList.remove('dragging'); heroSync();
+      const p = Math.min(1, Math.abs(s.dx) / stage.clientWidth);
+      const flick = Math.abs(s.dx) / Math.max(16, e.timeStamp - s.t) > .5;
+      if (e.type === 'pointerup' && (p > .22 || (flick && p > .05))) {
+        const i = wrapI(spotI + s.dir);
+        spotI = i; state.spot = spots()[i].c.id;
+        el.classList.remove('intro');
+        caption(i, true);
+        runSlide(s.dir, p, 1, reduce ? 160 : Math.max(280, 640 * (1 - p)), 'cubic-bezier(.2,.75,.25,1)');
+        preload(i + 1); preload(i - 1);
+      } else runSlide(s.dir, p, 0, 380, 'cubic-bezier(.2,.75,.25,1)');
+    };
+    hit.addEventListener('pointerup', end);
+    hit.addEventListener('pointercancel', end);
+    hit.addEventListener('lostpointercapture', end);
+    /* after a drag with the mouse the browser still sends a click: that one must not open the car */
+    hit.addEventListener('click', e => { if (swiped) { e.preventDefault(); swiped = false; lastLink = null; } });
+    hit.addEventListener('dragstart', e => e.preventDefault());
   }
+  /* once someone picks a car themselves, the slideshow stops moving on its own, so the car they chose stays put */
+  function hold() { $('#home').classList.add('still'); }
   function heroSync() {
-    $('#home').classList.toggle('paused', hero.hover || !hero.seen || document.hidden);
+    $('#home').classList.toggle('paused', hero.hover || hero.drag || !hero.seen || document.hidden);
   }
   function bindHero() {
     const el = $('#home'), dock = $('#dock');
     $('#reel').addEventListener('animationend', e => {
-      if (e.animationName === 'fill' && !reduce && !el.classList.contains('paused')) showSpot(spotI + 1, true);
+      if (e.animationName === 'fill' && !reduce && !el.classList.contains('paused') && !el.classList.contains('still')) showSpot(spotI + 1, true, 1);
     });
     $('#reel').addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
-      const n = spots().length, k = (spotI + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
-      showSpot(k, true); $$('#reel button')[k].focus();
+      const dir = e.key === 'ArrowRight' ? 1 : -1, k = wrapI(spotI + dir);
+      hold(); showSpot(k, true, dir); $$('#reel button')[k].focus();
     });
     dock.addEventListener('pointerenter', () => { hero.hover = true; heroSync(); });
     dock.addEventListener('pointerleave', () => { hero.hover = false; heroSync(); });
@@ -148,29 +225,26 @@
     dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget)) { hero.hover = false; heroSync(); } });
     document.addEventListener('visibilitychange', heroSync);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { hero.seen = es[0].isIntersecting; heroSync(); }, { threshold: .35 }).observe(el);
+    bindSwipe();
+    setTimeout(() => { preload(spotI + 1); preload(spotI - 1); }, 1200);
     if (reduce) return;
     setTimeout(() => el.classList.remove('intro'), 2000);
-    sweep(1500, 'cubic-bezier(.45,0,.2,1)', 450);
     if (!finePointer) return;
-    /* the car drifts against the mouse, and a soft torch follows it: walking the lot at night */
-    const shots = $('#shots'), stage = $('#stage');
-    let tx = 0, ty = 0, cx = 0, cy = 0, lx = 0, ly = 0, px = 0, py = 0, raf = 0;
+    /* the car drifts a touch against the mouse, like walking past it on the lot */
+    const shots = $('#shots');
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const tick = () => {
       cx += (tx - cx) * .06; cy += (ty - cy) * .06;
-      px += (lx - px) * .16; py += (ly - py) * .16;
       shots.style.translate = (cx * -18).toFixed(2) + 'px ' + (cy * -12).toFixed(2) + 'px';
-      stage.style.setProperty('--tx', px.toFixed(1) + 'px'); stage.style.setProperty('--ty', py.toFixed(1) + 'px');
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(lx - px) / 400 + Math.abs(ly - py) / 400 > .002 ? requestAnimationFrame(tick) : 0;
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(tick) : 0;
     };
     el.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || view !== 'home') return;
-      const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
-      lx = e.clientX - sr.left; ly = e.clientY - sr.top;
-      if (!el.classList.contains('lit')) { px = lx; py = ly; el.classList.add('lit'); }
       if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: true });
-    el.addEventListener('pointerleave', () => { tx = ty = 0; el.classList.remove('lit'); if (!raf) raf = requestAnimationFrame(tick); });
+    el.addEventListener('pointerleave', () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
   }
 
   /* ---------- inventory ---------- */
@@ -749,7 +823,7 @@
     let out = null;
     if (r.view === 'car' && link) {
       if (link.matches('.card')) out = $('img', link);
-      else if (link.matches('#spotHit, #capBtn') && !spotBusy && (spots()[spotI] || {}).photo === 1) out = $('#shots .shot.front img');
+      else if (link.matches('#spotHit, #capBtn') && !slide && (spots()[spotI] || {}).photo === 1) out = $('#shots .shot.front img');
     }
     else if (from === 'car' && r.view === 'home' && galIdx === 0) out = $('#view-car [data-shot]');
     clearShots(out); setShot(out);
@@ -777,11 +851,10 @@
       const body = e.target.closest('[data-body]');
       if (body) {
         state.filter = body.dataset.body; renderGrid();
-        if (body.closest('#heroPicks')) toInventory();
         return;
       }
       const sp = e.target.closest('[data-spot]');
-      if (sp) { showSpot(+sp.dataset.spot, true); return; }
+      if (sp) { hold(); showSpot(+sp.dataset.spot, true); return; }
 
       const topic = e.target.closest('[data-topic]');
       if (topic) {
@@ -855,13 +928,15 @@
     if (s.steps && typeof s.steps === 'object') state.steps = Object.assign({}, s.steps);
     if (state.filter !== 'All' && !cars.some(c => c.body === state.filter)) state.filter = 'All';
 
-    renderHero(); renderFilters(); renderGrid(); renderContact(); bindHero();
-    $('#heroQ').value = state.q;
-    $('#homeCalc').innerHTML = calcHTML('hc-', 15000); bindCalc($('#homeCalc'));
-    $('#homeForm').innerHTML = formHTML('hf-', null); bindForm($('#homeForm'));
-    applyDraft($('#homeForm')); $$('#homeForm form').forEach(f => f._sync && f._sync());
-    bindGlobal();
-    route(true);
+    /* each part starts on its own, so one that fails can't leave the rest of the page dead */
+    const safe = (f, ...a) => { try { f(...a); } catch (e) { console.error(e); } };
+    safe(renderHero); safe(renderFilters); safe(renderGrid); safe(renderContact);
+    safe(() => { $('#heroQ').value = state.q; });
+    safe(() => { $('#homeCalc').innerHTML = calcHTML('hc-', 15000); bindCalc($('#homeCalc')); });
+    safe(() => { $('#homeForm').innerHTML = formHTML('hf-', null); bindForm($('#homeForm')); applyDraft($('#homeForm')); $$('#homeForm form').forEach(f => f._sync && f._sync()); });
+    safe(bindGlobal);
+    safe(bindHero);
+    safe(route, true);
     try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => state); } catch (e) {}
   }
   const hot0 = window.claude && window.claude.hot;

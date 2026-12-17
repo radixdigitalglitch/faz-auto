@@ -75,7 +75,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:0}
 .menu-btn{display:none;margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:650;cursor:pointer}
 
 /* hero: a showroom after dark. Each car's own photo, uncut, fading into the night; the copy sits in the dark side.
-   Layers: .stage (photo, light beam, torch, fades) under .hero-in (copy + the dock that picks the car). */
+   Layers: .stage (photos, fades, the swipe area) under .hero-in (copy + the dock that picks the car). */
 .hero{--night:#05140E;position:relative;isolation:isolate;overflow:hidden;display:flex;margin-top:-68px;padding-top:68px;min-height:clamp(640px,100svh,940px);background:var(--night);color:#F3F6F1}
 .stage{position:absolute;z-index:-1;top:0;right:0;height:88%;aspect-ratio:4/3}
 .clip{position:absolute;inset:0;overflow:hidden}
@@ -83,42 +83,33 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:0}
 .shot{position:absolute;inset:0;opacity:0}
 .shot.front{opacity:1}
 .shot img{width:100%;height:100%;object-fit:cover}
-.spot-hit{position:absolute;inset:0;z-index:1}
-.beam{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;background:linear-gradient(100deg,transparent 38%,rgba(255,226,196,.09) 45%,rgba(255,246,234,.3) 50%,rgba(255,226,196,.09) 55%,transparent 62%)}
-.torch{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:soft-light;background:radial-gradient(circle 320px at var(--tx,60%) var(--ty,50%),rgba(255,247,236,.55),rgba(255,247,236,.16) 48%,transparent 72%)}
-.hero.lit .torch{opacity:1}
+.spot-hit{position:absolute;inset:0;z-index:1;cursor:pointer;touch-action:pan-y;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hero.dragging,.hero.dragging .spot-hit{cursor:grabbing;user-select:none}
 .stage::after{content:"";position:absolute;inset:-3px;z-index:3;pointer-events:none;background:
   linear-gradient(90deg,var(--night) 0%,rgba(5,20,14,.9) 9%,rgba(5,20,14,.48) 22%,rgba(5,20,14,0) 40%),
   linear-gradient(0deg,var(--night) 0%,rgba(5,20,14,.84) 12%,rgba(5,20,14,0) 36%),
   linear-gradient(180deg,rgba(5,20,14,.78) 0%,rgba(5,20,14,0) 20%),
   radial-gradient(75% 70% at 62% 50%,transparent 55%,rgba(5,20,14,.38))}
-.grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .hero-in{position:relative;display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);width:100%;padding-top:clamp(28px,6vh,72px);padding-bottom:clamp(20px,3.4vh,34px);pointer-events:none}
 .hero-copy,.dock{pointer-events:auto}
 .hero-copy{align-self:center;max-width:640px}
 .hero h1,.lede,.cap-txt{text-shadow:0 1px 22px rgba(5,20,14,.7),0 1px 2px rgba(5,20,14,.4)}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:7px 15px 7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#CFE0D6;font-weight:650;font-size:.94rem;backdrop-filter:blur(8px)}
-.eyebrow i{width:8px;height:8px;border-radius:50%;background:#3DDC97}
 .hero h1{font-size:clamp(2.45rem,4vw + .45rem,4.2rem);font-weight:800;font-stretch:100%;letter-spacing:-.032em;line-height:.98;text-wrap:initial}
 .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.07em;margin-bottom:-.07em}
-.hero h1 .ln>span{display:block;text-wrap:balance}
+.hero h1 .ln>*{display:block;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--citrus)}
 .lede{font-size:1.13rem;color:#BFD2C7;max-width:31em;margin:22px 0 28px}
 .search{display:flex;gap:8px;background:#fff;border-radius:18px;padding:8px;max-width:540px;box-shadow:0 22px 50px -24px rgba(0,0,0,.7)}
 .search input{flex:1;min-width:0;border:0;background:transparent;font-weight:500;font-size:1.05rem;padding:0 12px;color:var(--ink);border-radius:12px}
-.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:600;font-size:.96rem;cursor:pointer;transition:background .16s,border-color .16s,transform .16s var(--ease)}
 .chip:hover{background:rgba(255,255,255,.1)}
 .chip:active{transform:scale(.97)}
 .chip span{font-variant-numeric:tabular-nums;opacity:.7;font-weight:500}
-.hero .chip{border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.05);backdrop-filter:blur(8px)}
-.hero .chip:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 /* the dock: which car is showing, and the reel to pick another */
-.dock{min-width:0;display:flex;align-items:flex-end;gap:clamp(18px,3vw,44px);margin-top:clamp(22px,4.5vh,52px);padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}
+.dock{min-width:0;display:flex;align-items:center;gap:clamp(18px,3vw,44px);margin-top:clamp(22px,4.5vh,52px);padding-top:20px;border-top:1px solid rgba(255,255,255,.09)}
 .cap{display:flex;align-items:center;gap:20px;min-width:0;flex:0 0 auto}
 .cap-txt{min-width:0;width:clamp(250px,26vw,340px)}
-.cap-meta{margin:0;font:650 .75rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#8FAA9B;font-variant-numeric:tabular-nums}
-.cap-name{margin:8px 0 5px;font:760 clamp(1.15rem,.8vw + .9rem,1.5rem)/1.08 var(--display);font-stretch:108%;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap-name{margin:0 0 6px;font:760 clamp(1.15rem,.8vw + .9rem,1.5rem)/1.08 var(--display);font-stretch:108%;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap-facts{margin:0;color:#B7CCBF;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap .btn{flex:0 0 auto}
 .cap-name .nw{white-space:nowrap}
@@ -126,33 +117,31 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:0}
 .reel-wrap{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin-left:auto;min-width:0;flex:1 1 auto}
 .reel{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 2px}
 .reel::-webkit-scrollbar{display:none}
-.reel button{flex:0 0 auto;display:grid;gap:7px;width:84px;padding:0;border:0;background:none;color:#DDE8E2;cursor:pointer;text-align:left;font:600 .8rem/1.2 var(--body)}
+.reel button{flex:0 0 auto;display:grid;gap:8px;width:88px;padding:0;border:0;background:none;color:#DDE8E2;cursor:pointer;text-align:left;font:600 .8rem/1.2 var(--body)}
 .rt{display:block;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#0C2A1F;opacity:.5;transition:opacity .25s,transform .3s var(--ease),box-shadow .25s}
 .rt img{width:100%;height:100%;object-fit:cover}
 .reel button:hover .rt{opacity:.9;transform:translateY(-3px)}
 .reel button[aria-pressed="true"] .rt{opacity:1;box-shadow:0 0 0 2px var(--citrus)}
-.rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.62;transition:opacity .25s}
-.reel button[aria-pressed="true"] .rl{opacity:1}
-.rbar{display:block;position:relative;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.rbar{display:block;position:relative;height:2px;border-radius:2px;background:transparent;overflow:hidden}
+.reel button[aria-pressed="true"] .rbar{background:rgba(255,255,255,.16)}
 .rbar::after{content:"";position:absolute;inset:0;background:var(--citrus);transform:scaleX(0);transform-origin:0 50%}
-.hero.still .rbar{display:none}
+.hero.still .rbar{visibility:hidden}
+.hero.still .reel button .rbar::after{animation:none}
 @media (prefers-reduced-motion:no-preference){
   .hero-copy>*{animation:rise .8s var(--ease) both}
-  .hero-copy>*:nth-child(2){animation:none}
-  .hero h1 .ln>span{animation:lineup 1s cubic-bezier(.16,1,.3,1) .12s both}
-  .hero h1 .ln+.ln>span{animation-delay:.22s}
-  .hero-copy>*:nth-child(3){animation-delay:.3s}.hero-copy>*:nth-child(4){animation-delay:.38s}.hero-copy>*:nth-child(5){animation-delay:.44s}
+  .hero-copy>h1{animation:none}
+  .hero h1 .ln>*{animation:lineup 1s cubic-bezier(.16,1,.3,1) .12s both}
+  .hero h1 .ln+.ln>*{animation-delay:.22s}
+  .hero-copy>.lede{animation-delay:.3s}.hero-copy>.search{animation-delay:.38s}
   .dock{animation:rise .9s var(--ease) .55s both}
   .shot.front img{animation:drift 12s ease-in-out infinite alternate}
   .hero.intro .shots{animation:lightson 1.9s cubic-bezier(.16,1,.3,1) both}
   @keyframes drift{to{scale:1.03}}
-  .eyebrow i{animation:pulse 2.6s ease-out infinite}
   .reel button[aria-pressed="true"] .rbar::after{animation:fill var(--spot-ms,7s) linear forwards}
   .hero.paused .rbar::after{animation-play-state:paused}
   @keyframes rise{from{transform:translateY(22px);opacity:0}}
   @keyframes lineup{from{transform:translateY(104%)}}
   @keyframes lightson{0%{filter:brightness(.08) saturate(.4);transform:scale(1.1)}35%{filter:brightness(.55) saturate(.8)}100%{filter:none;transform:none}}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.5)}70%,100%{box-shadow:0 0 0 10px rgba(61,220,151,0)}}
   @keyframes fill{to{transform:scaleX(1)}}
   @supports (animation-timeline:view()){
     .hero{view-timeline:--hero block}
@@ -391,21 +380,16 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
   .hero{flex-direction:column;min-height:0;padding-bottom:30px}
   .hero-in,.hero-copy{display:contents}
   .hero-copy>*{margin-inline:clamp(16px,4vw,40px);position:relative;z-index:1}
-  .eyebrow{order:1;align-self:flex-start;margin-top:clamp(20px,5vw,36px);margin-bottom:16px}
-  .hero h1{order:2}
-  .stage{order:3;position:relative;z-index:0;top:auto;right:auto;height:auto;width:100%;aspect-ratio:4/3;margin-top:6px}
+  .hero h1{order:1;margin-top:clamp(22px,6vw,40px)}
+  .stage{order:2;position:relative;z-index:0;top:auto;right:auto;height:auto;width:100%;aspect-ratio:4/3;margin-top:6px}
   .stage::after{background:linear-gradient(0deg,var(--night) 0%,rgba(5,20,14,.75) 18%,rgba(5,20,14,0) 46%),linear-gradient(180deg,var(--night) 0%,rgba(5,20,14,.4) 12%,rgba(5,20,14,0) 30%)}
-  .grain{z-index:0}
-  .dock{order:4;position:relative;z-index:1;flex-direction:column;align-items:stretch;gap:14px;margin:-74px clamp(16px,4vw,40px) 0;padding:0;border-top:0}
+  .dock{order:3;position:relative;z-index:1;flex-direction:column;align-items:stretch;gap:14px;margin:-74px clamp(16px,4vw,40px) 0;padding:0;border-top:0}
   .cap{justify-content:space-between}
   .cap-txt{width:auto;flex:1 1 auto}
   .cap-name,.cap-facts{white-space:normal}
   .reel-wrap{margin-left:0}
-  .lede{order:5;margin-top:26px;margin-bottom:20px}
-  .search{order:6}
-  .picks{order:7;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:0;padding:2px clamp(16px,4vw,40px)}
-  .picks::-webkit-scrollbar{display:none}
-  .picks .chip{flex:0 0 auto}
+  .lede{order:4;margin-top:26px;margin-bottom:20px}
+  .search{order:5}
 }
 @media (max-width:1010px){
   .menu-btn{display:inline-flex;align-items:center}
@@ -454,18 +438,14 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
     <div class="stage" id="stage">
       <div class="clip">
         <div class="shots" id="shots">
-          <div class="shot front"><img src="img/camaro/1.jpg" srcset="img/camaro/1m.jpg 800w, img/camaro/1.jpg 1600w" sizes="(max-width: 900px) 100vw, 84vw" alt="" width="1600" height="1200" fetchpriority="high"></div>
-          <div class="shot back"><img alt="" width="1600" height="1200"></div>
+          <div class="shot front"><img src="img/camaro/1.jpg" srcset="img/camaro/1m.jpg 800w, img/camaro/1.jpg 1600w" sizes="(max-width: 900px) 100vw, 84vw" alt="" width="1600" height="1200" fetchpriority="high" draggable="false"></div>
+          <div class="shot back"><img alt="" width="1600" height="1200" draggable="false"></div>
         </div>
-        <i class="torch" aria-hidden="true"></i>
-        <i class="beam" id="beam" aria-hidden="true"></i>
       </div>
-      <a class="spot-hit" id="spotHit" href="#car-camaro" tabindex="-1" aria-hidden="true"></a>
+      <a class="spot-hit" id="spotHit" href="#car-camaro" tabindex="-1" aria-hidden="true" draggable="false"></a>
     </div>
-    <div class="grain" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <p class="eyebrow"><i></i><span id="stockLine">8 cars on the lot today</span></p>
         <h1><span class="ln"><span>Used cars in stock.</span></span> <span class="ln"><em>Buy yours online.</em></span></h1>
         <p class="lede">Real photos of the actual cars, never stock pictures. Order one from your couch, or book a test drive first.</p>
         <form class="search" id="heroSearch" role="search">
@@ -473,12 +453,10 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
           <input id="heroQ" type="search" placeholder="Search make or model" autocomplete="off">
           <button class="btn" type="submit">Search cars</button>
         </form>
-        <div class="picks" id="heroPicks"></div>
       </div>
       <div class="dock" id="dock" role="region" aria-roledescription="slideshow" aria-label="Cars on the lot">
         <div class="cap">
           <div class="cap-txt" id="capTxt">
-            <p class="cap-meta" id="capMeta">On the lot · 01 / 06</p>
             <p class="cap-name" id="capName">Chevrolet Camaro</p>
             <p class="cap-facts" id="capFacts">Coupe · RWD · Automatic · Paddle shifters</p>
           </div>
@@ -554,7 +532,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
   <span class="c" id="lbC"></span>
 </div>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2026121703"></script>
+<script src="app.js?v=2026121703"></script>
 </body>
 </html>
