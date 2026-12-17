@@ -23,7 +23,7 @@
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const PLURAL = { SUV: 'SUVs', Truck: 'Trucks', Coupe: 'Coupes', Convertible: 'Convertibles', Hatchback: 'Hatchbacks', Sedan: 'Sedans', Van: 'Vans', Wagon: 'Wagons' };
 
-  const state = { filter: 'All', q: '', sort: 'featured', feat: null, draft: {}, steps: {} };
+  const state = { filter: 'All', q: '', sort: 'featured', spot: null, draft: {}, steps: {} };
 
   const bodies = () => {
     const m = new Map();
@@ -32,49 +32,152 @@
   };
   const toInventory = () => $('#inventory').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
-  /* ---------- hero ---------- */
-  let featTok = 0;
-  /* cars that can lead the hero: the cut-outs when there are any, else every car with photos. Camaro first. */
-  const heroCars = () => {
-    const withPhotos = cars.filter(c => c.photos > 0), cut = withPhotos.filter(c => c.cut);
-    const pool = cut.length ? cut : withPhotos;
-    return pool.slice().sort((a, b) => (b.id === 'camaro') - (a.id === 'camaro'));
+  /* ---------- hero: the showroom after dark ----------
+     The lead car's own photo fades into the night behind the copy. Every 7 s the next car is revealed by a
+     sweep of light, like headlights passing. The dock under it names the car and holds the reel to pick another. */
+  const SPOT_MS = 7000;
+  const pad2 = n => String(n).padStart(2, '0');
+  /* which cars lead the home page and with which photo: "spotlight" in data.js, else every car with photos */
+  const spots = () => {
+    const set = (F.spotlight || []).map(s => ({ c: byId(s.id), photo: s.photo || 1 })).filter(s => s.c && s.c.photos >= s.photo);
+    return set.length ? set : cars.filter(c => c.photos > 0).slice(0, 6).map(c => ({ c, photo: 1 }));
   };
+  const shortFacts = c => {
+    const body = String(c.body || '').toLowerCase();
+    return [c.year, c.body].concat((c.tags || []).filter(t => !body || !t.toLowerCase().includes(body))).filter(Boolean).slice(0, 5).join(' · ');
+  };
+  let spotI = 0, spotTok = 0, spotBusy = null;
+  const hero = { userPaused: false, hover: false, seen: true };
+
   function renderHero() {
-    $('#stockCount').textContent = cars.length;
-    $('#heroPicks').innerHTML = bodies().map(([b, n]) =>
-      `<button class="chip" type="button" data-body="${esc(b)}">${esc(PLURAL[b] || b)} <span>${n}</span></button>`).join('');
-    $('#featThumbs').innerHTML = heroCars().map(c =>
-      `<button type="button" data-feat="${c.id}" aria-pressed="false" aria-label="Preview the ${esc(carName(c))}"><img src="${pic(c, 1, 't')}" alt=""></button>`).join('');
-    setFeature(state.feat, false);
+    const n = cars.length;
+    $('#stockLine').textContent = n + (n === 1 ? ' car' : ' cars') + ' on the lot today';
+    $('#heroPicks').innerHTML = bodies().map(([b, k]) =>
+      `<button class="chip" type="button" data-body="${esc(b)}">${esc(PLURAL[b] || b)} <span>${k}</span></button>`).join('');
+    const list = spots();
+    if (!list.length) { $('#dock').hidden = true; $('#stage').hidden = true; return; }
+    $('#reel').innerHTML = list.map((s, i) =>
+      `<button type="button" data-spot="${i}" aria-pressed="false" aria-label="Show the ${esc(carName(s.c))}"><span class="rt"><img src="${pic(s.c, s.photo, 't')}" alt="" width="360" height="270"></span><span class="rl">${esc(s.c.model)}</span><i class="rbar"></i></button>`).join('');
+    $('#home').style.setProperty('--spot-ms', SPOT_MS + 'ms');
+    $('#home').classList.toggle('still', list.length < 2 || reduce);
+    const at = list.findIndex(s => s.c.id === state.spot);
+    showSpot(at < 0 ? 0 : at, false);
   }
-  function setFeature(id, animate) {
-    const pool = heroCars();
-    const c = pool.find(x => x.id === id) || pool[0];
-    const box = $('#feature');
-    if (!c || !c.photos) { box.hidden = true; return; }
-    state.feat = c.id;
-    const img = $('#featImg');
-    const src = c.cut ? 'img/' + c.dir + '/cut.webp' : pic(c, 1);
-    const apply = () => {
-      box.classList.toggle('cut', !!c.cut);
-      if (img.getAttribute('src') !== src) img.src = src;
-      img.alt = altFor(c, 1);
-      $('#featName').textContent = carName(c);
-      $('#featFacts').textContent = [sub(c), c.engine && !sub(c).includes(c.engine) ? c.engine : c.trans].filter(Boolean).join(', ');
-      $('#featLink').href = $('#featBtn').href = '#car-' + c.id;
-      $$('#featThumbs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.feat === c.id)));
+  function paintShot(shot, s) {
+    const img = $('img', shot);
+    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1600w';
+    img.sizes = '(max-width: 900px) 100vw, 84vw';
+    img.src = pic(s.c, s.photo);
+  }
+  /* finish a running change at once, so a new one always starts from a clean stage */
+  function settleSpot() {
+    if (!spotBusy) return;
+    const { front, back } = spotBusy; spotBusy = null;
+    const own = a => !a.animationName;
+    front.getAnimations({ subtree: true }).filter(own).forEach(a => a.cancel());
+    back.getAnimations().filter(own).forEach(a => a.cancel());
+    $('#beam').getAnimations().forEach(a => a.cancel());
+    front.classList.replace('front', 'back'); back.classList.replace('back', 'front');
+    front.removeAttribute('style'); back.removeAttribute('style');
+  }
+  function keepInView(b) {
+    const r = $('#reel'), rr = r.getBoundingClientRect(), br = b.getBoundingClientRect();
+    if (br.left < rr.left || br.right > rr.right) r.scrollBy({ left: br.left - rr.left - 12, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function showSpot(i, animate) {
+    const list = spots(); if (!list.length) return;
+    i = (i % list.length + list.length) % list.length;
+    if (animate && i === spotI && !spotBusy) return;
+    const s = list[i], c = s.c;
+    spotI = i; state.spot = c.id;
+    $('#home').classList.remove('intro');
+    $('#capMeta').textContent = 'On the lot · ' + pad2(i + 1) + ' / ' + pad2(list.length);
+    const nm = $('#capName'), mk = document.createElement('span');
+    mk.className = 'nw';
+    mk.textContent = c.make;
+    nm.replaceChildren(mk, ' ' + c.model);
+    $('#capFacts').textContent = shortFacts(c);
+    $('#capBtn').href = $('#spotHit').href = '#car-' + c.id;
+    $('#capBtn').setAttribute('aria-label', 'View this car: the ' + carName(c));
+    $$('#reel button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    const on = $('#reel button[aria-pressed="true"]');
+    if (on && animate) keepInView(on);
+
+    settleSpot();
+    const front = $('#shots .shot.front'), back = $('#shots .shot.back');
+    if (!animate || reduce || !back.animate) { paintShot(front, s); return; }
+    const tok = ++spotTok;
+    paintShot(back, s);
+    const im = $('img', back);
+    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      if (tok !== spotTok) return;
+      spotBusy = { front, back };
+      back.style.opacity = '1'; back.style.zIndex = '2';
+      const D = 1150, E = 'cubic-bezier(.72,0,.18,1)';
+      const wipe = back.animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }], { duration: D, easing: E });
+      im.animate([{ transform: 'scale(1.14) translateX(5%)' }, { transform: 'none' }], { duration: D + 650, easing: 'cubic-bezier(.16,1,.3,1)' });
+      $('img', front).animate([{ transform: 'none', filter: 'brightness(1)' }, { transform: 'translateX(-7%) scale(1.02)', filter: 'brightness(.32)' }], { duration: D, easing: E, fill: 'forwards' });
+      sweep(D, E, 0);
+      $('#capName').animate([{ opacity: 0, transform: 'translateY(8px)', fontStretch: '72%' }, { opacity: 1, transform: 'none', fontStretch: '108%' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+      $('#capMeta').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+      $('#capFacts').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      wipe.finished.then(() => { if (spotBusy && spotBusy.back === back) settleSpot(); }).catch(() => {});
+    });
+  }
+  /* the band of light that crosses the photo */
+  function sweep(D, E, delay) {
+    $('#beam').animate([{ transform: 'translateX(62%)', opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: .9, offset: .78 }, { transform: 'translateX(-62%)', opacity: 0 }], { duration: D, easing: E, delay });
+  }
+  function heroSync() {
+    $('#home').classList.toggle('paused', hero.userPaused || hero.hover || !hero.seen || document.hidden);
+  }
+  function bindHero() {
+    const el = $('#home'), dock = $('#dock');
+    $('#reel').addEventListener('animationend', e => {
+      if (e.animationName === 'fill' && !reduce && !el.classList.contains('paused')) showSpot(spotI + 1, true);
+    });
+    $('#reel').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const n = spots().length, k = (spotI + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+      showSpot(k, true); $$('#reel button')[k].focus();
+    });
+    dock.addEventListener('pointerenter', () => { hero.hover = true; heroSync(); });
+    dock.addEventListener('pointerleave', () => { hero.hover = false; heroSync(); });
+    dock.addEventListener('focusin', () => { hero.hover = true; heroSync(); });
+    dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget)) { hero.hover = false; heroSync(); } });
+    document.addEventListener('visibilitychange', heroSync);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { hero.seen = es[0].isIntersecting; heroSync(); }, { threshold: .35 }).observe(el);
+    $('#playBtn').addEventListener('click', () => {
+      hero.userPaused = !hero.userPaused;
+      const b = $('#playBtn');
+      b.setAttribute('aria-pressed', String(hero.userPaused));
+      b.setAttribute('aria-label', hero.userPaused ? 'Play the slideshow' : 'Pause the slideshow');
+      heroSync();
+    });
+    if (reduce) return;
+    setTimeout(() => el.classList.remove('intro'), 2000);
+    sweep(1500, 'cubic-bezier(.45,0,.2,1)', 450);
+    if (!finePointer) return;
+    /* the car drifts against the mouse, and a soft torch follows it: walking the lot at night */
+    const shots = $('#shots'), stage = $('#stage');
+    let tx = 0, ty = 0, cx = 0, cy = 0, lx = 0, ly = 0, px = 0, py = 0, raf = 0;
+    const tick = () => {
+      cx += (tx - cx) * .06; cy += (ty - cy) * .06;
+      px += (lx - px) * .16; py += (ly - py) * .16;
+      shots.style.translate = (cx * -18).toFixed(2) + 'px ' + (cy * -12).toFixed(2) + 'px';
+      stage.style.setProperty('--tx', px.toFixed(1) + 'px'); stage.style.setProperty('--ty', py.toFixed(1) + 'px');
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(lx - px) / 400 + Math.abs(ly - py) / 400 > .002 ? requestAnimationFrame(tick) : 0;
     };
-    if (!animate || reduce || !img.animate) { apply(); return; }
-    const tok = ++featTok;
-    const pre = new Image(); pre.src = src;
-    const out = img.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-60px)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
-    out.finished.then(() => (pre.decode ? pre.decode().catch(() => {}) : null)).then(() => {
-      out.cancel();
-      if (tok !== featTok) return;
-      apply();
-      img.animate([{ transform: 'translateX(80px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.16,.84,.3,1)' });
-    }).catch(() => {});
+    el.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || view !== 'home') return;
+      const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
+      lx = e.clientX - sr.left; ly = e.clientY - sr.top;
+      if (!el.classList.contains('lit')) { px = lx; py = ly; el.classList.add('lit'); }
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => { tx = ty = 0; el.classList.remove('lit'); if (!raf) raf = requestAnimationFrame(tick); });
   }
 
   /* ---------- inventory ---------- */
@@ -600,6 +703,7 @@
   }
 
   /* ---------- routing ---------- */
+  const HOME_TITLE = document.title;
   let view = 'home', curId = null, homeY = 0, navClick = false, lastLink = null;
   const clearShots = keep => $$('[data-shot]').forEach(el => { if (el !== keep) { el.style.viewTransitionName = ''; el.removeAttribute('data-shot'); } });
   const setShot = el => { if (el) { el.style.viewTransitionName = 'shot'; el.setAttribute('data-shot', ''); } };
@@ -634,7 +738,7 @@
       if (view !== 'buy') $('#view-buy').innerHTML = '';
       if (view === 'car') renderCar(byId(r.id));
       else if (view === 'buy') renderBuy(byId(r.id));
-      else document.title = 'Faz Auto';
+      else document.title = HOME_TITLE;
       if (view === 'home') {
         const sec = r.sec && r.sec !== 'home' ? document.getElementById(r.sec) : null;
         if (restore) window.scrollTo({ top: homeY, behavior: 'instant' });
@@ -650,7 +754,10 @@
 
     /* the photo you clicked grows into the gallery, and shrinks back on the way home */
     let out = null;
-    if (r.view === 'car' && link && link.matches('.card, .feature-shot')) { const im = $('img', link); if (im && !$('#featImg').closest('.cut')) out = im; else if (im && link.matches('.card')) out = im; }
+    if (r.view === 'car' && link) {
+      if (link.matches('.card')) out = $('img', link);
+      else if (link.matches('#spotHit, #capBtn') && !spotBusy && (spots()[spotI] || {}).photo === 1) out = $('#shots .shot.front img');
+    }
     else if (from === 'car' && r.view === 'home' && galIdx === 0) out = $('#view-car [data-shot]');
     clearShots(out); setShot(out);
     let t;
@@ -680,8 +787,8 @@
         if (body.closest('#heroPicks')) toInventory();
         return;
       }
-      const feat = e.target.closest('[data-feat]');
-      if (feat) { setFeature(feat.dataset.feat, true); return; }
+      const sp = e.target.closest('[data-spot]');
+      if (sp) { showSpot(+sp.dataset.spot, true); return; }
 
       const topic = e.target.closest('[data-topic]');
       if (topic) {
@@ -731,6 +838,8 @@
       }
     });
     window.addEventListener('hashchange', () => route(false));
+    const top = $('.top'), onScroll = () => top.classList.toggle('scrolled', window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   }
 
   function renderContact() {
@@ -748,12 +857,12 @@
     if (started) return; started = true;
     const hot = window.claude && window.claude.hot;
     const s = (saved && typeof saved === 'object' ? saved : null) || (hot && hot.data) || {};
-    ['filter', 'q', 'sort', 'feat'].forEach(k => { if (typeof s[k] === 'string') state[k] = s[k]; });
+    ['filter', 'q', 'sort', 'spot'].forEach(k => { if (typeof s[k] === 'string') state[k] = s[k]; });
     if (s.draft && typeof s.draft === 'object') state.draft = Object.assign({}, s.draft);
     if (s.steps && typeof s.steps === 'object') state.steps = Object.assign({}, s.steps);
     if (state.filter !== 'All' && !cars.some(c => c.body === state.filter)) state.filter = 'All';
 
-    renderHero(); renderFilters(); renderGrid(); renderContact();
+    renderHero(); renderFilters(); renderGrid(); renderContact(); bindHero();
     $('#heroQ').value = state.q;
     $('#homeCalc').innerHTML = calcHTML('hc-', 15000); bindCalc($('#homeCalc'));
     $('#homeForm').innerHTML = formHTML('hf-', null); bindForm($('#homeForm'));

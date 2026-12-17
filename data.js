@@ -1,8 +1,7 @@
 /* Faz Auto: dealer details and inventory. This is the one file to edit.
    Leave a value as null (or "") when you don't have it yet: the site hides or softens that field.
    price and miles are plain numbers (price: 15995, miles: 84210).
-   photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes).
-   cut: true = img/<dir>/cut.webp exists (the car with its background removed), so it can lead the home page. */
+   photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes). */
 window.FAZ = {
   dealer: {
     name: "Faz Auto",
@@ -12,6 +11,16 @@ window.FAZ = {
     hours: "",        // "Mon to Sat, 9 AM to 6 PM"
     leadEndpoint: ""  // URL that receives forms and order requests as JSON (POST). Empty = preview only, nothing is sent.
   },
+  /* The home page slideshow: the cars that lead the page, in this order, and which of their photos to show.
+     Pick wide outside shots of the whole car, and take a car off this list when it sells. */
+  spotlight: [
+    { id: "camaro", photo: 1 },
+    { id: "armada", photo: 1 },
+    { id: "glc300", photo: 1 },
+    { id: "bmw335i", photo: 1 },
+    { id: "tiguan", photo: 1 },
+    { id: "titan", photo: 2 }
+  ],
   cars: [
     {
       id: "glc300", dir: "glc", photos: 5,
@@ -24,7 +33,7 @@ window.FAZ = {
       highlights: ["4MATIC all-wheel drive", "241-hp 2.0L turbo engine", "9-speed automatic", "Panoramic roof", "Wood interior trim", "Roof rails", "Tow hitch receiver", "Alloy wheels"]
     },
     {
-      id: "armada", dir: "armada", photos: 16, cut: true,
+      id: "armada", dir: "armada", photos: 16,
       year: null, make: "Nissan", model: "Armada", trim: "5.6L V8", body: "SUV",
       vin: null, price: null, miles: null,
       color: "Brown", interior: "Black leather", engine: "5.6L V8", hp: 390,
@@ -34,7 +43,7 @@ window.FAZ = {
       highlights: ["390-hp 5.6L V8", "7-speed automatic", "Three rows, seats eight", "Leather seats", "Navigation screen", "Moonroof", "Rear climate controls", "Running boards", "Roof rails", "Tow hitch receiver", "Goodyear Wrangler tires"]
     },
     {
-      id: "camaro", dir: "camaro", photos: 6, cut: true,
+      id: "camaro", dir: "camaro", photos: 6,
       year: null, make: "Chevrolet", model: "Camaro", trim: "Coupe", body: "Coupe",
       vin: null, price: null, miles: null,
       color: "Gray", interior: "Black cloth", engine: null, hp: null,
@@ -44,7 +53,7 @@ window.FAZ = {
       highlights: ["Rear-wheel drive", "Automatic with paddle shifters", "Touchscreen with Bluetooth audio", "Steering wheel audio and cruise controls", "Black alloy wheels", "Dual exhaust"]
     },
     {
-      id: "bmw335i", dir: "bmw", photos: 3, cut: true,
+      id: "bmw335i", dir: "bmw", photos: 3,
       year: 2009, make: "BMW", model: "335i", trim: "Convertible", body: "Convertible",
       vin: "WBAWL73539P180691", price: null, miles: null,
       color: "Gray", interior: "Gray leather", engine: "3.0L twin-turbo inline-6", hp: 300,
@@ -54,7 +63,7 @@ window.FAZ = {
       highlights: ["300-hp twin-turbo inline-6", "Rear-wheel drive", "Power folding hardtop", "Leather seats", "Seats four", "Multi-spoke alloy wheels"]
     },
     {
-      id: "tiguan", dir: "tiguan", photos: 3, cut: true,
+      id: "tiguan", dir: "tiguan", photos: 3,
       year: 2016, make: "Volkswagen", model: "Tiguan", trim: "SE", body: "SUV",
       vin: "WVGAV7AX4GW549990", price: null, miles: null,
       color: "White", interior: null, engine: "2.0L turbo 4-cylinder", hp: 200,
@@ -64,7 +73,7 @@ window.FAZ = {
       highlights: ["200-hp 2.0L turbo engine", "6-speed automatic", "Roof rails", "Fog lights", "Alloy wheels", "Tinted rear glass"]
     },
     {
-      id: "titan", dir: "titan", photos: 3, cut: true,
+      id: "titan", dir: "titan", photos: 3,
       year: 2012, make: "Nissan", model: "Titan", trim: "SV Crew Cab", body: "Truck",
       vin: "1N6AA0EJ4CN318422", price: null, miles: null,
       color: "Silver", interior: null, engine: "5.6L V8", hp: 317,
