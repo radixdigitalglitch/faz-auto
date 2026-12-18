@@ -23,7 +23,7 @@ window.FAZ = {
   ],
   cars: [
     {
-      id: "glc300", dir: "glc", photos: 5,
+      id: "glc300", dir: "glc", photos: 6,
       year: 2017, make: "Mercedes-Benz", model: "GLC 300", trim: "4MATIC", body: "SUV",
       vin: "WDC0G4KB9HF128287", price: null, miles: null,
       color: "Red", interior: "Black", engine: "2.0L turbo 4-cylinder", hp: 241,
@@ -33,7 +33,7 @@ window.FAZ = {
       highlights: ["4MATIC all-wheel drive", "241-hp 2.0L turbo engine", "9-speed automatic", "Panoramic roof", "Wood interior trim", "Roof rails", "Tow hitch receiver", "Alloy wheels"]
     },
     {
-      id: "armada", dir: "armada", photos: 16,
+      id: "armada", dir: "armada", photos: 19,
       year: null, make: "Nissan", model: "Armada", trim: "5.6L V8", body: "SUV",
       vin: null, price: null, miles: null,
       color: "Brown", interior: "Black leather", engine: "5.6L V8", hp: 390,
@@ -43,7 +43,7 @@ window.FAZ = {
       highlights: ["390-hp 5.6L V8", "7-speed automatic", "Three rows, seats eight", "Leather seats", "Navigation screen", "Moonroof", "Rear climate controls", "Running boards", "Roof rails", "Tow hitch receiver", "Goodyear Wrangler tires"]
     },
     {
-      id: "camaro", dir: "camaro", photos: 6,
+      id: "camaro", dir: "camaro", photos: 8,
       year: null, make: "Chevrolet", model: "Camaro", trim: "Coupe", body: "Coupe",
       vin: null, price: null, miles: null,
       color: "Gray", interior: "Black cloth", engine: null, hp: null,
@@ -93,13 +93,13 @@ window.FAZ = {
       highlights: ["160-hp 2.0L engine", "Flex fuel: runs on gasoline or E85", "Five-door hatchback", "Alloy wheels", "Rear wiper"]
     },
     {
-      id: "terrain", dir: "terrain", photos: 0,
+      id: "terrain", dir: "terrain", photos: 3,
       year: 2016, make: "GMC", model: "Terrain", trim: "SLE-1", body: "SUV",
       vin: "2GKFLSEK9G6311570", price: null, miles: null,
       color: null, interior: null, engine: "2.4L 4-cylinder", hp: 182,
       trans: "6-speed automatic", drive: "All-wheel drive", fuel: "Gasoline (E85 capable)", seats: 5,
       built: "Ingersoll, Ontario", tags: ["AWD", "Automatic", "182 hp"],
-      blurb: "An all-wheel-drive compact SUV with the 2.4L four-cylinder and a 6-speed automatic. Photos are on the way: ask and we'll send them as soon as they're ready.",
+      blurb: "An all-wheel-drive compact SUV with the 2.4L four-cylinder and a 6-speed automatic.",
       highlights: ["All-wheel drive", "182-hp 2.4L engine", "6-speed automatic", "Seats five"]
     }
   ]

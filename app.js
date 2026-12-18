@@ -61,7 +61,7 @@
   }
   function paintShot(shot, s) {
     const img = $('img', shot);
-    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1600w';
+    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1440w';
     img.sizes = '(max-width: 900px) 100vw, 84vw';
     img.src = pic(s.c, s.photo);
   }
@@ -71,7 +71,7 @@
     const s = spots()[wrapI(i)]; if (!s || warm[s.c.id + s.photo]) return;
     const img = new Image();
     img.sizes = '(max-width: 900px) 100vw, 84vw';
-    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1600w';
+    img.srcset = pic(s.c, s.photo, 'm') + ' 800w, ' + pic(s.c, s.photo) + ' 1440w';
     img.src = pic(s.c, s.photo);
     warm[s.c.id + s.photo] = img;
   }
@@ -471,6 +471,7 @@
           <span class="gal-count"><b data-cur>1</b> / ${n}</span>
           <button class="gal-zoom" type="button">View full screen</button>
         </div>
+        <p class="fine">AI-edited photos show a simulated lot. Vehicle details may differ. ${c.id === "camaro" ? "See original photos 2 and 3 for front bumper scuffs and loose trim." : "Ask for original photos to verify condition."}</p>
         ${n > 1 ? `<div class="thumbs">${range(n).map(k => `<button type="button" data-k="${k}" aria-label="Show photo ${k}" aria-current="${k === 1}"><img src="${pic(c, k, 't')}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`
       : `<div class="bigno"><div class="nophoto"><span>${esc(c.year || '')}</span><strong>${esc(c.make + ' ' + c.model)}</strong><em>Photos on the way. Ask and we will send them.</em></div></div>`;
 
