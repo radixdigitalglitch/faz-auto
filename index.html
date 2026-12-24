@@ -165,7 +165,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
 .filters .chip{border-color:var(--line);background:#fff;color:var(--ink)}
 .filters .chip:hover{border-color:var(--green)}
 .filters .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-.filters .grow{flex:1}
+.filters .grow{flex:1 0 100%;height:0}
 .filters input,.select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-weight:500;font-size:.98rem;max-width:100%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px}
 .card{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r-m);overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--line);transition:transform .22s var(--ease),box-shadow .22s}
@@ -178,6 +178,8 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
 .segs i.on{background:#fff}
 @media (hover:hover){.card:hover .segs{opacity:1}}
 .tag{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.95);color:var(--ink);font-weight:650;font-size:.82rem;padding:5px 11px;border-radius:999px}
+.tag.ttl{bottom:auto;top:12px}
+.tag.reb{background:#FFE9D2;color:#6B3200}
 .nophoto{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:24px;background:var(--green);color:#fff}
 .nophoto span{color:#B5C9BE;font-weight:600}
 .nophoto strong{font:800 clamp(1.8rem,3vw,2.4rem)/1 var(--display);font-stretch:118%}
@@ -306,6 +308,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
 .bb-facts li{display:flex;justify-content:space-between;gap:14px}
 .bb-facts span{color:var(--muted)}
 .bb-facts b{font-weight:650;text-align:right}
+.bb-title{margin:0;padding:11px 13px;border-radius:12px;background:#FFF1E1;color:#5A2C04;font-size:.92rem;line-height:1.45}
 .bb-fine{margin:4px 0 0;color:var(--muted);font-size:.88rem}
 .buybar{display:none}
 
@@ -448,7 +451,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
     <div class="wrap hero-in">
       <div class="hero-copy">
         <h1><span class="ln"><span>Used cars in stock.</span></span> <span class="ln"><em>Buy yours online.</em></span></h1>
-        <p class="lede">Our vehicle photos use AI to simulate a lot setting. Order one from your couch, or book a test drive first.</p>
+        <p class="lede">Some of our photos use AI to simulate a lot setting, and those cars say so on their page. Order one from your couch, or book a test drive first.</p>
         <form class="search" id="heroSearch" role="search">
           <label class="vh" for="heroQ">Search make or model</label>
           <input id="heroQ" type="search" placeholder="Search make or model" autocomplete="off">
@@ -496,9 +499,10 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
     <div class="faq">
       <details><summary>Can I buy a car without coming in?</summary><p>You can do most of it from here. Pick a car, choose Buy this car online and send your order request. We call or text to confirm the price, the paperwork and how you'd like to pay. Online card and bank payments are being added.</p></details>
       <details><summary>Can I see and drive the car first?</summary><p>Yes. Every car page has a Book a test drive button. Tell us a day and time that works and we'll confirm it.</p></details>
-      <details><summary>Where do the specs come from?</summary><p>From the car's VIN, decoded with the federal NHTSA database, plus what you can see in the photos. If a feature matters to you, ask us to confirm it before you buy.</p></details>
+      <details><summary>Where do the specs come from?</summary><p>From the car's VIN, decoded with the federal NHTSA database, plus what you can see in the photos. Where a VIN isn't posted yet, we use the published figures for that model. If a feature matters to you, ask us to confirm it before you buy.</p></details>
       <details><summary>Why do some cars say Price on request?</summary><p>We're still adding prices to the site. Ask from the car's page and we'll send today's price.</p></details>
       <details><summary>How do I check a car's history?</summary><p>Copy the VIN from the car's page and run it through the history service you trust. You can also check open safety recalls for free at NHTSA.gov.</p></details>
+      <details><summary>What does a rebuilt title mean?</summary><p>An insurer once wrote the car off as a total loss, and it has since been repaired and titled for the road again. These cars cost less, but some insurers and lenders treat them differently. We mark every one we know about. Ask us what was repaired, and have a mechanic look it over if you like.</p></details>
       <details><summary>What about trade-ins and financing?</summary><p>Tell us what you have in mind when you ask about a car or start an order, and we'll go over the options with you.</p></details>
     </div>
   </div></section>
@@ -521,7 +525,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
     <a class="logo" href="#home" aria-label="Faz Auto home"><b>FAZ</b><span>AUTO</span></a>
     <nav aria-label="Footer"><a href="#inventory">Cars in stock</a><a href="#how">How buying works</a><a href="#payments">Payment estimator</a><a href="#faq">Questions</a><a href="#contact">Contact</a></nav>
   </div>
-  <p>Vehicle details come from VIN decoding and the photos shown. Confirm equipment, mileage and price with Faz Auto before you buy. Prices exclude tax, tag, title and fees.</p>
+  <p>Vehicle details come from VIN decoding, published model figures and the photos shown. Confirm equipment, mileage and price with Faz Auto before you buy. Prices exclude tax, tag, title and fees.</p>
   <p>&copy; 2026 Faz Auto</p>
 </div></footer>
 
@@ -533,7 +537,7 @@ body[data-view="home"] .top:not(.scrolled):not(:has(.nav.open)){background:trans
   <span class="c" id="lbC"></span>
 </div>
 
-<script src="data.js?v=2026121801"></script>
-<script src="app.js?v=2026121801"></script>
+<script src="data.js?v=2026122301"></script>
+<script src="app.js?v=2026122301"></script>
 </body>
 </html>

@@ -15,6 +15,8 @@
   const range = n => Array.from({ length: n }, (_, i) => i + 1);
   const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
   const sub = c => { const t = c.trim || ''; return t.toLowerCase().includes(String(c.body || '').toLowerCase()) ? t : [t, c.body].filter(Boolean).join(' '); };
+  const titleOf = c => c.titleStatus ? c.titleStatus + ' title' : '';
+  const isRebuilt = c => /rebuilt|salvage/i.test(c.titleStatus || '');
   const pic = (c, k, s) => 'img/' + c.dir + '/' + k + (s || '') + '.jpg';
   const altFor = (c, k) => carName(c) + (c.color ? ', ' + c.color.toLowerCase() : '') + ', photo ' + k + ' of ' + c.photos;
   const byId = id => cars.find(c => c.id === id);
@@ -289,7 +291,7 @@
     const photo = c.photos
       ? `<img src="${pic(c, 'card')}" alt="${esc(altFor(c, 1))}" loading="lazy" width="960" height="720">
          ${n > 1 ? `<div class="segs" aria-hidden="true">${'<i></i>'.repeat(n)}</div>` : ''}
-         <span class="tag">${c.photos} photos</span>`
+         <span class="tag">${c.photos} photos</span>${c.titleStatus ? `<span class="tag ttl${isRebuilt(c) ? ' reb' : ''}">${esc(titleOf(c))}</span>` : ''}`
       : `<div class="nophoto"><span>${esc(c.year || '')}</span><strong>${esc(c.make + ' ' + c.model)}</strong><em>Photos on the way</em></div>`;
     const facts = (c.miles != null ? [c.miles.toLocaleString('en-US') + ' mi'] : []).concat(c.tags || []).slice(0, 3);
     return `<a class="card" href="#car-${c.id}" data-id="${c.id}">
@@ -471,7 +473,7 @@
           <span class="gal-count"><b data-cur>1</b> / ${n}</span>
           <button class="gal-zoom" type="button">View full screen</button>
         </div>
-        <p class="fine">AI-edited photos show a simulated lot. Vehicle details may differ. ${c.id === "camaro" ? "See original photos 2 and 3 for front bumper scuffs and loose trim." : "Ask for original photos to verify condition."}</p>
+        ${c.realPhotos ? '' : `<p class="fine">AI-edited photos show a simulated lot. Vehicle details may differ. ${c.id === "camaro" ? "See original photos 2 and 3 for front bumper scuffs and loose trim." : "Ask for original photos to verify condition."}</p>`}
         ${n > 1 ? `<div class="thumbs">${range(n).map(k => `<button type="button" data-k="${k}" aria-label="Show photo ${k}" aria-current="${k === 1}"><img src="${pic(c, k, 't')}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`
       : `<div class="bigno"><div class="nophoto"><span>${esc(c.year || '')}</span><strong>${esc(c.make + ' ' + c.model)}</strong><em>Photos on the way. Ask and we will send them.</em></div></div>`;
 
@@ -479,15 +481,17 @@
       ['Year', c.year], ['Make', c.make], ['Model', c.model],
       ['Trim', c.trim && c.trim !== c.body && c.trim !== c.engine ? c.trim : null], ['Body style', c.body],
       ['Mileage', c.miles != null ? c.miles.toLocaleString('en-US') + ' mi' : 'Ask us'],
+      ['Title', c.titleStatus], ['Electric range', c.range],
       ['Exterior', c.color], ['Interior', c.interior], ['Engine', c.engine], ['Horsepower', c.hp ? c.hp + ' hp' : null],
       ['Transmission', c.trans], ['Drivetrain', c.drive], ['Fuel', c.fuel], ['Seats', c.seats], ['Built in', c.built]
     ].filter(r => r[1] != null && r[1] !== '');
 
-    const est = c.price != null ? monthly(c.price, Math.round(c.price * 0.1 / 100) * 100, 8.5, 60) : null;
+    const est = c.price != null && !c.cash ? monthly(c.price, Math.round(c.price * 0.1 / 100) * 100, 8.5, 60) : null;
     const facts = [
       ['Mileage', c.miles != null ? c.miles.toLocaleString('en-US') + ' mi' : 'Ask us'],
+      ['Title', c.titleStatus],
       ['Exterior', c.color], ['Drivetrain', c.drive], ['Transmission', c.trans], ['Engine', c.engine]
-    ].filter(r => r[1]).slice(0, 5);
+    ].filter(r => r[1]).slice(0, 6);
 
     const others = cars.filter(x => x.id !== c.id).sort((a, b) => (b.body === c.body) - (a.body === c.body)).slice(0, 3);
 
@@ -500,8 +504,9 @@
           <h1 tabindex="-1">${esc(carName(c))}</h1>
           <p class="bb-trim">${esc(sub(c))}</p>
           ${c.price != null
-            ? `<div class="bb-price">${money(c.price)}</div><p class="bb-note">About ${money(est)}/mo with 10% down. <a class="linkbtn" href="#" data-jump="calc">Run your own numbers</a></p>`
+            ? `<div class="bb-price">${money(c.price)}</div><p class="bb-note">${est == null ? 'Cash price. Tax, tag, title and fees are extra.' : `About ${money(est)}/mo with 10% down, 60 months at 8.5% APR. An example, not an offer. <a class="linkbtn" href="#" data-jump="calc">Run your own numbers</a>`}</p>`
             : `<div class="bb-price ask">Price on request</div><p class="bb-note">Ask and we will send today's price.</p>`}
+          ${isRebuilt(c) ? `<p class="bb-title"><b>${esc(titleOf(c))}.</b> An insurer once wrote this car off as a total loss. It has since been repaired and titled for the road again. Ask us what was repaired, and check with your insurer before you buy.</p>` : ''}
           <a class="btn wide" href="#buy-${c.id}">Buy this car online</a>
           <div class="bb-two">
             <button class="btn green" type="button" data-topic="drive">Book a test drive</button>
@@ -515,7 +520,7 @@
           <section class="block"><h2>About this car</h2><p>${esc(c.blurb || '')}</p></section>
           <section class="block"><h2>Specs</h2>
             <dl class="specs">${specs.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>
-            <p class="fine">${c.vin ? 'Specs come from this car’s VIN (decoded with the NHTSA database) and the photos.' : 'Specs come from the photos and the published figures for this model. The year and VIN are being added.'} Ask us to confirm anything that matters to you.</p>
+            <p class="fine">${c.vin ? 'Specs come from this car’s VIN (decoded with the NHTSA database) and the photos.' : 'Specs come from the photos, the seller’s listing and the published figures for this model. The ' + (c.year ? 'VIN is' : 'year and VIN are') + ' being added.'} Ask us to confirm anything that matters to you.</p>
           </section>
           ${(c.highlights || []).length ? `<section class="block"><h2>What it comes with</h2><ul class="hl">${c.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul></section>` : ''}
           <section class="block"><h2>VIN and history</h2>
@@ -524,7 +529,7 @@
                  <p class="fine">Paste the VIN into the history report service you trust before you buy.</p>`
               : `<div class="vinbox"><span>The VIN for this car is on request.</span><button class="btn small green" type="button" data-topic="other">Ask for the VIN</button></div>`}
           </section>
-          ${c.price != null ? `<section class="block" data-calcblock><h2>Estimate your payment</h2>${calcHTML('cc-' + c.id + '-', c.price)}</section>` : ''}
+          ${est != null ? `<section class="block" data-calcblock><h2>Estimate your payment</h2>${calcHTML('cc-' + c.id + '-', c.price)}</section>` : ''}
           <section class="block" data-leadblock><h2>Ask about this ${esc(c.model)}</h2>
             <div class="panel lined">${formHTML(p, c)}</div>
           </section>
@@ -663,9 +668,9 @@
           ${c.photos ? `<img src="${pic(c, 'card')}" alt="">` : `<div class="sum-no"><div class="nophoto"><strong style="font-size:1.3rem">${esc(c.make + ' ' + c.model)}</strong></div></div>`}
           <div class="sum-body">
             <h2>${esc(carName(c))}</h2>
-            <p>${esc(sub(c))}${c.vin ? '<br>VIN ' + esc(c.vin) : ''}</p>
+            <p>${esc(sub(c))}${c.titleStatus ? '<br>' + esc(titleOf(c)) : ''}${c.vin ? '<br>VIN ' + esc(c.vin) : ''}</p>
             <dl class="sum-lines">
-              <div><dt>Vehicle price</dt><dd>${c.price != null ? money(c.price) : 'On request'}</dd></div>
+              <div><dt>${c.cash ? 'Cash price' : 'Vehicle price'}</dt><dd>${c.price != null ? money(c.price) : 'On request'}</dd></div>
               <div><dt>Tax, tag, title and fees</dt><dd>Confirmed with you</dd></div>
               <div class="due"><dt>Due online today</dt><dd>$0</dd></div>
             </dl>
@@ -693,7 +698,7 @@
       const when = d.date ? new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
       const hand = (d.hand === 'delivery' ? 'Ask about delivery' + (d.zip ? ' to ' + d.zip : '') : 'Pick up at Faz Auto') + (when ? ', ' + when : '');
       return {
-        car: [carName(c), sub(c), c.vin ? 'VIN ' + c.vin : ''].filter(Boolean),
+        car: [carName(c), sub(c), titleOf(c), c.vin ? 'VIN ' + c.vin : ''].filter(Boolean),
         you: [d.name, d.phone, d.email].filter(Boolean),
         pay: [pay, trade].filter(Boolean),
         hand: [hand, d.notes].filter(Boolean)

@@ -1,7 +1,11 @@
 /* Faz Auto: dealer details and inventory. This is the one file to edit.
    Leave a value as null (or "") when you don't have it yet: the site hides or softens that field.
    price and miles are plain numbers (price: 15995, miles: 84210).
-   photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes). */
+   photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes).
+   titleStatus = "Clean" or "Rebuilt": shown on the card, the car page and the order. Always fill it in for a rebuilt title.
+   realPhotos = true when the pictures are the original photos: leaves off the note about AI-edited photos.
+   cash = true when the price is a cash price: the page then leaves out the monthly payment example.
+   range = electric range, for electric cars. */
 window.FAZ = {
   dealer: {
     name: "Faz Auto",
@@ -22,6 +26,56 @@ window.FAZ = {
     { id: "titan", photo: 2 }
   ],
   cars: [
+    {
+      realPhotos: true, id: "hrv", dir: "hrv", photos: 7,
+      year: 2026, make: "Honda", model: "HR-V", trim: "Sport", body: "SUV",
+      vin: null, price: 20000, cash: true, miles: 250, titleStatus: "Rebuilt",
+      color: "Blue", interior: "Black cloth", engine: "2.0L 4-cylinder", hp: 158,
+      trans: "Automatic (CVT)", drive: null, fuel: "Gasoline", seats: 5,
+      built: null, tags: ["Automatic", "158 hp"],
+      blurb: "A 2026 HR-V Sport with only 250 miles on it. Bright blue over black cloth, with gloss black wheels and a 9-inch touchscreen. It has a rebuilt title, which is why it costs less than a new one.",
+      highlights: ["158-hp 2.0L engine", "9-inch touchscreen", "Wireless Apple CarPlay and Android Auto", "18-inch gloss black wheels", "Remote start", "Digital instrument display", "Black cloth seats", "Rear wiper"]
+    },
+    {
+      realPhotos: true, id: "model3", dir: "tesla", photos: 9,
+      year: 2019, make: "Tesla", model: "Model 3", trim: "Long Range", body: "Sedan",
+      vin: null, price: 12000, miles: 85000, titleStatus: "Rebuilt",
+      color: "Gray", interior: "Black", engine: "Electric", hp: null, range: "310 miles (EPA rating when new)",
+      trans: "Single-speed automatic", drive: null, fuel: "Electric", seats: 5,
+      built: null, tags: ["Electric", "Long Range"],
+      blurb: "A Long Range Model 3, rated by the EPA at 310 miles on a charge when new. Gray over black with a glass roof, wood trim, black wheels and storage under the hood as well as in the trunk. It has a rebuilt title.",
+      highlights: ["All electric", "Long Range battery", "Large center touchscreen with navigation", "Glass roof", "Front trunk", "Wood dash trim", "Black alloy wheels"]
+    },
+    {
+      realPhotos: true, id: "is250", dir: "lexus", photos: 7,
+      year: 2014, make: "Lexus", model: "IS 250", trim: "F Sport", body: "Sedan",
+      vin: null, price: 13500, miles: 104538, titleStatus: "Clean",
+      color: "Black", interior: "Light gray", engine: "2.5L V6", hp: 204,
+      trans: "6-speed automatic with paddle shifters", drive: null, fuel: "Gasoline", seats: 5,
+      built: null, tags: ["V6", "Automatic", "204 hp"],
+      blurb: "An IS 250 with the F Sport package and a clean title. Black over light gray, with the 204-hp V6, paddle shifters and F Sport wheels.",
+      highlights: ["Clean title", "204-hp 2.5L V6", "F Sport package", "Paddle shifters", "18-inch F Sport wheels", "Bluetooth audio", "Dual-zone climate control", "Power front seats", "Rear spoiler"]
+    },
+    {
+      realPhotos: true, id: "tacoma", dir: "tacoma", photos: 6,
+      year: 2020, make: "Toyota", model: "Tacoma", trim: "SR Access Cab", body: "Truck",
+      vin: null, price: 15000, cash: true, miles: 95000, titleStatus: "Clean",
+      color: "White", interior: "Gray cloth", engine: "2.7L 4-cylinder", hp: 159,
+      trans: "6-speed automatic", drive: "Rear-wheel drive", fuel: "Gasoline", seats: 4,
+      built: null, tags: ["RWD", "Topper and rack"],
+      blurb: "A work-ready Tacoma with a clean title. It already has a hard bed topper with side doors and a ladder rack, over the 6-foot bed. White with a black front end and all-terrain tires.",
+      highlights: ["Clean title", "159-hp 2.7L 4-cylinder", "6-speed automatic", "Bed topper with side doors", "Ladder rack", "6-foot bed", "All-terrain tires", "Touchscreen with Apple CarPlay and Android Auto", "Fog lights"]
+    },
+    {
+      realPhotos: true, id: "civic", dir: "civic", photos: 8,
+      year: 2013, make: "Honda", model: "Civic", trim: "LX", body: "Sedan",
+      vin: null, price: 5999, miles: 117000, titleStatus: "Rebuilt",
+      color: "Gray", interior: "Beige cloth", engine: "1.8L 4-cylinder", hp: 140,
+      trans: "5-speed automatic", drive: "Front-wheel drive", fuel: "Gasoline", seats: 5,
+      built: null, tags: ["Automatic", "FWD", "140 hp"],
+      blurb: "The lowest-priced car we have listed: a Civic LX sedan with the 140-hp 1.8L engine and an automatic. Gray over beige cloth. It has a rebuilt title.",
+      highlights: ["140-hp 1.8L engine", "5-speed automatic", "Bluetooth phone and audio", "USB audio input", "Cruise control", "Rearview camera", "Audio controls on the steering wheel"]
+    },
     {
       id: "glc300", dir: "glc", photos: 6,
       year: 2017, make: "Mercedes-Benz", model: "GLC 300", trim: "4MATIC", body: "SUV",
