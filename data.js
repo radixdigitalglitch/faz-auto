@@ -3,8 +3,7 @@
    price and miles are plain numbers (price: 15995, miles: 84210).
    photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes).
    titleStatus = "Clean" or "Rebuilt": shown on the card, the car page and the order. Always fill it in for a rebuilt title.
-   realPhotos = true when the pictures are the original photos: leaves off the note about AI-edited photos.
-   photoNote = one line added to that AI note, such as which photos show wear.
+   photoNote = one line under the photos, such as which photos show wear.
    cash = true when the price is a cash price: the page then leaves out the monthly payment example.
    range = electric range, for electric cars. */
 window.FAZ = {
