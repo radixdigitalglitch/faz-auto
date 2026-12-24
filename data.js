@@ -4,6 +4,7 @@
    photos = how many pictures sit in img/<dir>/ (1.jpg, 2.jpg ... plus the "m" and "t" sizes).
    titleStatus = "Clean" or "Rebuilt": shown on the card, the car page and the order. Always fill it in for a rebuilt title.
    realPhotos = true when the pictures are the original photos: leaves off the note about AI-edited photos.
+   photoNote = one line added to that AI note, such as which photos are originals.
    cash = true when the price is a cash price: the page then leaves out the monthly payment example.
    range = electric range, for electric cars. */
 window.FAZ = {
@@ -27,7 +28,7 @@ window.FAZ = {
   ],
   cars: [
     {
-      realPhotos: true, id: "hrv", dir: "hrv", photos: 7,
+      id: "hrv", photoNote: "Photos 3, 4 and 7 are originals.", dir: "hrv", photos: 7,
       year: 2026, make: "Honda", model: "HR-V", trim: "Sport", body: "SUV",
       vin: null, price: 20000, cash: true, miles: 250, titleStatus: "Rebuilt",
       color: "Blue", interior: "Black cloth", engine: "2.0L 4-cylinder", hp: 158,
@@ -37,7 +38,7 @@ window.FAZ = {
       highlights: ["158-hp 2.0L engine", "9-inch touchscreen", "Wireless Apple CarPlay and Android Auto", "18-inch gloss black wheels", "Remote start", "Digital instrument display", "Black cloth seats", "Rear wiper"]
     },
     {
-      realPhotos: true, id: "model3", dir: "tesla", photos: 9,
+      id: "model3", photoNote: "Photos 5, 6 and 9 are originals.", dir: "tesla", photos: 9,
       year: 2019, make: "Tesla", model: "Model 3", trim: "Long Range", body: "Sedan",
       vin: null, price: 12000, miles: 85000, titleStatus: "Rebuilt",
       color: "Gray", interior: "Black", engine: "Electric", hp: null, range: "310 miles (EPA rating when new)",
@@ -47,7 +48,7 @@ window.FAZ = {
       highlights: ["All electric", "Long Range battery", "Large center touchscreen with navigation", "Glass roof", "Front trunk", "Wood dash trim", "Black alloy wheels"]
     },
     {
-      realPhotos: true, id: "is250", dir: "lexus", photos: 7,
+      id: "is250", photoNote: "See original photo 2 for wear on the front lip.", dir: "lexus", photos: 7,
       year: 2014, make: "Lexus", model: "IS 250", trim: "F Sport", body: "Sedan",
       vin: null, price: 13500, miles: 104538, titleStatus: "Clean",
       color: "Black", interior: "Light gray", engine: "2.5L V6", hp: 204,
@@ -57,7 +58,7 @@ window.FAZ = {
       highlights: ["Clean title", "204-hp 2.5L V6", "F Sport package", "Paddle shifters", "18-inch F Sport wheels", "Bluetooth audio", "Dual-zone climate control", "Power front seats", "Rear spoiler"]
     },
     {
-      realPhotos: true, id: "tacoma", dir: "tacoma", photos: 6,
+      id: "tacoma", photoNote: "See original photos 2 and 3 for the front bumper and the missing grille badge.", dir: "tacoma", photos: 6,
       year: 2020, make: "Toyota", model: "Tacoma", trim: "SR Access Cab", body: "Truck",
       vin: null, price: 15000, cash: true, miles: 95000, titleStatus: "Clean",
       color: "White", interior: "Gray cloth", engine: "2.7L 4-cylinder", hp: 159,
