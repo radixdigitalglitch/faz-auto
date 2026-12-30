@@ -77,6 +77,46 @@ window.FAZ = {
       highlights: ["140-hp 1.8L engine", "5-speed automatic", "Bluetooth phone and audio", "USB audio input", "Cruise control", "Rearview camera", "Audio controls on the steering wheel"]
     },
     {
+      id: "q60", dir: "q60", photos: 3,
+      year: 2018, make: "Infiniti", model: "Q60", trim: "3.0T Premium", body: "Coupe",
+      vin: null, price: 7500, cash: true, miles: 135000, titleStatus: "Rebuilt",
+      color: "Gray", interior: "Black", engine: "3.0L twin-turbo V6", hp: 300,
+      trans: "7-speed automatic", drive: null, fuel: "Gasoline", seats: 4,
+      built: null, tags: ["Twin-turbo", "Automatic", "300 hp"],
+      blurb: "A two-door Q60 with the 300-hp twin-turbo V6 and a 7-speed automatic, at a cash price of $7,500. Gray over black. It has a rebuilt title and 135,000 miles.",
+      highlights: ["300-hp 3.0L twin-turbo V6", "7-speed automatic", "Two-door coupe, seats four", "LED headlights", "Dual exhaust", "Alloy wheels"]
+    },
+    {
+      id: "q50", photoNote: "Photos 1 to 3 show paint chips on the front bumper and a scuff on the rear bumper.", dir: "q50", photos: 6,
+      year: 2018, make: "Infiniti", model: "Q50", trim: "3.0t Luxe", body: "Sedan",
+      vin: null, price: 10000, cash: true, miles: 72000, titleStatus: "Rebuilt",
+      color: "White", interior: "Black", engine: "3.0L twin-turbo V6", hp: 300,
+      trans: "7-speed automatic", drive: null, fuel: "Gasoline", seats: 5,
+      built: null, tags: ["Twin-turbo", "Automatic", "300 hp"],
+      blurb: "A Q50 Luxe with the 300-hp twin-turbo V6 and a 7-speed automatic. White over black, with black wheels, a moonroof and a black rear spoiler. It has a rebuilt title.",
+      highlights: ["300-hp 3.0L twin-turbo V6", "7-speed automatic", "Moonroof", "LED headlights and fog lights", "Black alloy wheels", "Black rear spoiler", "Dual exhaust", "Power front seat"]
+    },
+    {
+      id: "accordhybrid", dir: "accordhybrid", photos: 6,
+      year: 2019, make: "Honda", model: "Accord Hybrid", trim: "Touring", body: "Sedan",
+      vin: null, price: 17000, cash: true, miles: 63104, titleStatus: "Clean",
+      color: "Black", interior: "Black leather", engine: "2.0L 4-cylinder hybrid", hp: 212,
+      trans: "Automatic (e-CVT)", drive: "Front-wheel drive", fuel: "Gasoline hybrid", seats: 5,
+      built: null, tags: ["Hybrid", "FWD", "212 hp"],
+      blurb: "The top Accord Hybrid, with a clean title and 63,104 miles. Black over black leather, with 212 hp from the engine and electric motor together, navigation and ventilated front seats.",
+      highlights: ["Clean title", "212-hp hybrid system", "Navigation", "Ventilated front seats", "Black leather seats", "Wireless phone charging", "Adaptive cruise control", "Lane keeping assist", "Front and rear parking sensors", "LED headlights"]
+    },
+    {
+      id: "m4", dir: "m4", photos: 4,
+      year: 2016, make: "BMW", model: "M4", trim: "Coupe", body: "Coupe",
+      vin: null, price: 28000, miles: 76000, titleStatus: "Clean",
+      color: "Black", interior: "Black leather", engine: "3.0L twin-turbo inline-6", hp: 425,
+      trans: "7-speed double-clutch automatic", drive: "Rear-wheel drive", fuel: "Gasoline", seats: 4,
+      built: null, tags: ["RWD", "Twin-turbo", "425 hp"],
+      blurb: "BMW's M coupe with the 425-hp twin-turbo straight-six, rear-wheel drive and a clean title. Black over black leather, with black wheels, quad exhaust tips and carbon fiber trim inside.",
+      highlights: ["Clean title", "425-hp 3.0L twin-turbo inline-6", "Rear-wheel drive", "7-speed double-clutch automatic", "Paddle shifters", "Black leather seats", "Carbon fiber interior trim", "Black alloy wheels", "Quad exhaust tips"]
+    },
+    {
       id: "glc300", dir: "glc", photos: 6,
       year: 2017, make: "Mercedes-Benz", model: "GLC 300", trim: "4MATIC", body: "SUV",
       vin: "WDC0G4KB9HF128287", price: null, miles: null,
