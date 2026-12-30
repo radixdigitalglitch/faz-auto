@@ -82,7 +82,7 @@ window.FAZ = {
       vin: null, price: 7500, cash: true, miles: 135000, titleStatus: "Rebuilt",
       color: "Gray", interior: "Black", engine: "3.0L twin-turbo V6", hp: 300,
       trans: "7-speed automatic", drive: null, fuel: "Gasoline", seats: 4,
-      built: null, tags: ["Twin-turbo", "Automatic", "300 hp"],
+      built: null, tags: ["Automatic", "300 hp", "Twin-turbo"],
       blurb: "A two-door Q60 with the 300-hp twin-turbo V6 and a 7-speed automatic, at a cash price of $7,500. Gray over black. It has a rebuilt title and 135,000 miles.",
       highlights: ["300-hp 3.0L twin-turbo V6", "7-speed automatic", "Two-door coupe, seats four", "LED headlights", "Dual exhaust", "Alloy wheels"]
     },
